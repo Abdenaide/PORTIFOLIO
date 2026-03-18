@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Abdenaide Ribeiro — Dev Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --bg: #070705;
+      --bg2: #3e4b51;
+      --bg3: #3e4b51;
+      --border: #3e4b51;
+      --accent: #89a09a;
+      --accent2: #6f737e;
+      --accent3: #ff4d6d;
+      --text: #c1c0ae;
+      --text-dim: #6f737e;
+      --text-bright: #ffffff;
+      --card-bg: #070705;
+      --tag-bg: #3e4b51;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.2;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ─── CURSOR DOT ─── */
+    #cursor {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(0,229,255,0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(7, 7, 5, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--text-dim); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 48px 80px;
+      gap: 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Grid lines background */
+    /* Simplified background */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 70% 30%, rgba(137, 160, 154, 0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 24px; height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--sans);
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 800;
+      line-height: 1.0;
+      color: var(--text-bright);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.35s forwards;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-bio {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-dim);
+      max-width: 440px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.5s forwards;
+    }
+
+    .hero-actions {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.65s forwards;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,229,255,0.25);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(137, 160, 154, 0.1);
+    }
+
+    /* ─── PHOTO BLOCK ─── */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      animation: fadeIn 0.8s 0.4s forwards;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 340px; height: 420px;
+    }
+    .photo-frame::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border: 1px solid rgba(0,229,255,0.2);
+      border-radius: 8px;
+      animation: borderPulse 3s ease-in-out infinite;
+    }
+    .photo-frame::after {
+      content: '';
+      position: absolute;
+      bottom: -12px; right: -12px;
+      width: 100%; height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .photo-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+      filter: grayscale(20%) contrast(1.05);
+    }
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--bg3) 0%, #1a2535 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .photo-placeholder i { font-size: 64px; color: var(--border); }
+    .photo-placeholder span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+    }
+
+    /* Floating badges */
+    .badge-float {
+      position: absolute;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .badge-float.top-left {
+      top: 10%; left: -20%;
+      animation: float 4s ease-in-out infinite;
+    }
+    .badge-float.bottom-right {
+      bottom: 10%; right: -15%;
+      animation: float 4s ease-in-out 1s infinite;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: blink 1.5s infinite; }
+
+    /* ─── SOCIAL ROW ─── */
+    .social-row {
+      display: flex; gap: 16px; margin-top: 32px; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.8s forwards;
+    }
+    .social-link {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+    .social-link i { font-size: 14px; }
+    .social-link:hover { color: var(--accent); }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 100px 48px; }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+    .section-title {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 800;
+      color: var(--text-bright);
+      margin-bottom: 60px;
+    }
+
+    /* ─── STACK ─── */
+    #stack { background: var(--bg2); }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+    }
+    .stack-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 16px;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+      transition: all 0.25s;
+      cursor: default;
+    }
+    .stack-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,229,255,0.08);
+    }
+    .stack-icon { font-size: 28px; }
+    .stack-name {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    /* ─── PROJECTS ─── */
+    #projects { position: relative; }
+
+    .projects-controls {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .filter-btn {
+      padding: 6px 16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      display: flex; flex-direction: column; gap: 16px;
+      cursor: pointer;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .project-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .project-card:hover::before { transform: scaleX(0); }
+
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .card-links { display: flex; gap: 10px; }
+    .card-link {
+      font-size: 14px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .card-link:hover { color: var(--accent); }
+
+    .card-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-dim);
+    }
+
+    .card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-tag {
+      padding: 3px 10px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .card-lang {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .lang-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-stats { display: flex; gap: 14px; }
+    .card-stat {
+      display: flex; align-items: center; gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Private badge */
+    .private-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      background: rgba(255,77,109,0.1);
+      border: 1px solid rgba(255,77,109,0.2);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--accent3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg3) 25%, var(--border) 50%, var(--bg3) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+    .skel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .skel-line { height: 12px; }
+    .skel-title { width: 60%; height: 18px; }
+    .skel-desc1 { width: 100%; }
+    .skel-desc2 { width: 80%; }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-text p {
+      font-size: 15px;
+      line-height: 1.9;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+    .about-text p strong { color: var(--text-bright); font-weight: 600; }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .stat-box:hover { border-color: rgba(0,229,255,0.3); }
+    .stat-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-bright);
+      font-family: var(--mono);
+      display: flex; align-items: flex-start;
+    }
+    .stat-num sup { font-size: 16px; color: var(--accent); margin-top: 6px; }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-left {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .footer-left span { color: var(--accent); }
+    .footer-right {
+      display: flex; gap: 20px;
+    }
+    .footer-link {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: var(--accent); }
+
+    /* ─── LOADING STATE ─── */
+    #loading-bar {
+      position: fixed; top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 9998;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+    @keyframes borderPulse {
+      0%, 100% { opacity: 0.3; }
+      50%       { opacity: 0.8; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes revealCard {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; gap: 48px; }
+      .hero-visual { order: -1; }
+      .photo-frame { width: 240px; height: 300px; }
+      .badge-float { display: none; }
+      section { padding: 72px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      footer { padding: 32px 24px; }
+      #cursor, #cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading-bar"></div>
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo"><span>//</span> abdenaide.dev</div>
+    <div class="nav-links">
+      <a href="#stack">Stack</a>
+      <a href="#projects">Projetos</a>
+      <a href="#about">Sobre</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-tag">Disponível para projetos</div>
+      <h1>Abdenaide<br><em>Ribeiro</em></h1>
+      <p class="hero-bio">
+        Desenvolvedor full-stack apaixonado por criar interfaces que unem funcionalidade e estética.
+        Transformo ideias complexas em experiências digitais elegantes e performáticas.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary"><i class="fas fa-code"></i> Ver Projetos</a>
+        <a href="mailto:abdenaideribeiro2015@gmail.com" class="btn btn-ghost"><i class="fas fa-envelope"></i> Contato</a>
+      </div>
+      <div class="social-row">
+        <a href="https://github.com/Abdenaide" class="social-link" target="_blank">
+          <i class="fab fa-github"></i> Abdenaide
+        </a>
+        <a href="https://linkedin.com/in/Abdenaide" class="social-link" target="_blank">
+          <i class="fab fa-linkedin"></i> linkedin
+        </a>
+        <a href="https://twitter.com/Abdenaide" class="social-link" target="_blank">
+          <i class="fab fa-twitter"></i> @Abdenaide
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="badge-float top-left">
+        <span class="badge-dot"></span> Disponível agora
+      </div>
+      <div class="photo-frame">
+        <!-- Troque o src pela URL da sua foto -->
+        <div class="photo-placeholder" id="photo-el">
+          <i class="fas fa-user-circle"></i>
+          <span>sua foto aqui</span>
+        </div>
+      </div>
+      <div class="badge-float bottom-right">
+        <i class="fas fa-star" style="color: var(--accent); font-size:11px"></i>
+        <span id="total-stars">— estrelas no GitHub</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="section-label">Tecnologias</div>
+    <div class="section-title">Minha Stack</div>
+    <div class="stack-grid reveal" id="stack-grid">
+      <!-- preenchido via JS -->
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">Trabalhos</div>
+    <div class="section-title">Projetos</div>
+
+    <div class="projects-controls" id="filter-controls">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      <!-- skeletons iniciais -->
+      <div class="skel-card"><div class="skeleton skel-title"></div><div class="skeleton skel-line skel-desc1"></div><div class="skeleton skel-line skel-desc2"></div></div>
+      <div class="skel-card"><div class="skeleton skel-title"></div><div class="skeleton skel-line skel-desc1"></div><div class="skeleton skel-line skel-desc2"></div></div>
+      <div class="skel-card"><div class="skeleton skel-title"></div><div class="skeleton skel-line skel-desc1"></div><div class="skeleton skel-line skel-desc2"></div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-label">Mais sobre mim</div>
+    <div class="section-title">Um pouco da minha história</div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>
+          Oi! Sou <strong>Abdenaide Ribeiro</strong>, desenvolvedor focado em construir aplicações web modernas e eficientes.
+          Comecei na programação buscando resolver problemas reais e hoje trabalho com projetos que impactam usuários.
+        </p>
+        <p>
+          Tenho especial interesse em <strong>performance, acessibilidade</strong> e na interseção entre design e engenharia.
+          Acredito que código bem escrito e interfaces bonitas andam lado a lado.
+        </p>
+        <p>
+          Quando não estou codando, estou lendo sobre sistemas distribuídos, experimentando novas ferramentas
+          ou contribuindo para projetos open source.
+        </p>
+      </div>
+      <div class="about-stats" id="about-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-repos">—</div>
+          <div class="stat-label">Repositórios</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num"><span id="stat-stars">—</span><sup>★</sup></div>
+          <div class="stat-label">Estrelas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-langs">—</div>
+          <div class="stat-label">Linguagens</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4<sup>+</sup></div>
+          <div class="stat-label">Anos de exp.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      Feito com <span>♥</span> por Abdenaide Ribeiro · <span id="year"></span>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/Abdenaide" class="footer-link" target="_blank">GitHub</a>
+      <a href="https://linkedin.com/in/Abdenaide" class="footer-link" target="_blank">LinkedIn</a>
+      <a href="mailto:abdenaideribeiro2015@gmail.com" class="footer-link">Email</a>
+    </div>
+  </footer>
+
+<script>
+/* ════════════════════════════════════════════════
+   CONFIGURAÇÃO — edite aqui para personalizar
+   ════════════════════════════════════════════════ */
+const CONFIG = {
+  github_user: 'Abdenaide', // ← troque pelo seu usuário do GitHub
+
+  // Projetos privados ou externos (adicione quantos quiser)
+  private_projects: [
+    {
+      name: 'Dashboard Analytics',
+      description: 'Plataforma interna de análise de dados com gráficos em tempo real e exportação de relatórios.',
+      site_url: 'https://dashboard.exemplo.com',
+      tags: ['React', 'Node.js', 'PostgreSQL'],
+      language: 'TypeScript',
+      icon: '📊',
+      private: true,
+    },
+    {
+      name: 'E-commerce App',
+      description: 'Loja virtual completa com carrinho, checkout integrado e painel administrativo.',
+      site_url: 'https://shop.exemplo.com',
+      tags: ['Next.js', 'Stripe', 'Prisma'],
+      language: 'TypeScript',
+      icon: '🛍️',
+      private: true,
+    },
+  ],
+
+  // Quantos repos públicos buscar (máx 30 sem token)
+  repos_limit: 12,
+
+  // Repos para excluir da exibição (por nome exato)
+  exclude_repos: [],
+
+  // Sua stack (emoji + nome)
+  stack: [
+    { icon: '🟨', name: 'JavaScript' },
+    { icon: '🔷', name: 'TypeScript' },
+    { icon: '⚛️',  name: 'React' },
+    { icon: '🟢', name: 'Node.js' },
+    { icon: '🐍', name: 'Python' },
+    { icon: '🐳', name: 'Docker' },
+    { icon: '🗄️',  name: 'PostgreSQL' },
+    { icon: '🔴', name: 'Redis' },
+    { icon: '☁️',  name: 'AWS' },
+    { icon: '🎨', name: 'Figma' },
+  ],
+};
+
+/* ════════════════════════════════════════════════
+   CORES POR LINGUAGEM
+   ════════════════════════════════════════════════ */
+const LANG_COLORS = {
+  JavaScript: '#f7df1e', TypeScript: '#3178c6', Python: '#3572a5',
+  Rust: '#dea584', Go: '#00add8', Java: '#b07219', 'C++': '#f34b7d',
+  C: '#555555', Ruby: '#701516', PHP: '#4f5d95', Swift: '#f05138',
+  Kotlin: '#a97bff', Dart: '#00b4ab', HTML: '#e34c26', CSS: '#563d7c',
+  Shell: '#89e051', Vue: '#41b883', Svelte: '#ff3e00',
+};
+
+/* ════════════════════════════════════════════════
+   UTILITÁRIOS
+   ════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+
+function langColor(lang) {
+  return LANG_COLORS[lang] || '#666';
+}
+function fmtNum(n) {
+  return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n;
+}
+function repoIcon(topics = [], lang = '') {
+  if (topics.includes('api')) return '🔌';
+  if (topics.includes('cli')) return '⚡';
+  if (topics.includes('game')) return '🎮';
+  if (topics.includes('bot')) return '🤖';
+  if (['HTML', 'CSS', 'JavaScript', 'TypeScript'].includes(lang)) return '🌐';
+  if (lang === 'Python') return '🐍';
+  if (lang === 'Rust') return '⚙️';
+  if (lang === 'Go') return '🚀';
+  return '📦';
+}
+
+/* ════════════════════════════════════════════════
+   CURSOR PERSONALIZADO
+   ════════════════════════════════════════════════ */
+const cursor = $('cursor');
+const ring   = $('cursor-ring');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top  = cy + 'px';
+});
+function animateRing() {
+  rx += (cx - rx) * 0.12;
+  ry += (cy - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a, button, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.width = '54px'; ring.style.height = '54px';
+    ring.style.borderColor = 'rgba(0,229,255,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(0,229,255,0.4)';
+  });
+});
+
+/* ════════════════════════════════════════════════
+   PROGRESS BAR
+   ════════════════════════════════════════════════ */
+const bar = $('loading-bar');
+function setProgress(p) { bar.style.width = p + '%'; }
+function doneProgress() {
+  bar.style.width = '100%';
+  setTimeout(() => { bar.style.opacity = '0'; }, 400);
+}
+
+/* ════════════════════════════════════════════════
+   RENDER STACK
+   ════════════════════════════════════════════════ */
+function renderStack() {
+  const grid = $('stack-grid');
+  grid.innerHTML = CONFIG.stack.map(s => `
+    <div class="stack-item">
+      <div class="stack-icon">${s.icon}</div>
+      <div class="stack-name">${s.name}</div>
+    </div>
+  `).join('');
+}
+
+/* ════════════════════════════════════════════════
+   RENDER CARDS
+   ════════════════════════════════════════════════ */
+function buildCard(p) {
+  const langDot  = p.language ? `<span class="lang-dot" style="background:${langColor(p.language)}"></span>${p.language}` : '';
+  const repoLink = p.html_url ? `<a href="${p.html_url}" target="_blank" class="card-link" title="Repositório"><i class="fab fa-github"></i></a>` : '';
+  const siteLink = p.site_url ? `<a href="${p.site_url}" target="_blank" class="card-link" title="Ver site"><i class="fas fa-external-link-alt"></i></a>` : '';
+  const privBadge = p.private ? `<span class="private-badge"><i class="fas fa-lock" style="font-size:8px"></i> privado</span>` : '';
+  const tagsHtml = (p.topics || p.tags || []).slice(0, 4).map(t =>
+    `<span class="card-tag">${t}</span>`
+  ).join('');
+  const starsHtml = p.stargazers_count !== undefined
+    ? `<span class="card-stat"><i class="fas fa-star" style="font-size:10px; color:#f59e0b"></i> ${fmtNum(p.stargazers_count)}</span>` : '';
+  const forksHtml = p.forks_count
+    ? `<span class="card-stat"><i class="fas fa-code-branch" style="font-size:10px"></i> ${fmtNum(p.forks_count)}</span>` : '';
+
+  return `
+    <div class="project-card" data-lang="${p.language || ''}" data-tags="${(p.topics || p.tags || []).join(',')}">
+      <div class="card-header">
+        <div class="card-icon">${p.icon || repoIcon(p.topics || [], p.language || '')}</div>
+        <div class="card-links">${privBadge}${repoLink}${siteLink}</div>
+      </div>
+      <div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.description || 'Sem descrição disponível.'}</div>
+      </div>
+      ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+      <div class="card-footer">
+        <div class="card-lang">${langDot ? `<span class="lang-dot" style="background:${langColor(p.language)}"></span>${p.language}` : ''}</div>
+        <div class="card-stats">${starsHtml}${forksHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProjects(projects) {
+  const grid = $('projects-grid');
+  grid.innerHTML = projects.map(buildCard).join('');
+
+  // stagger animation
+  const cards = grid.querySelectorAll('.project-card');
+  cards.forEach((c, i) => {
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(20px)';
+    c.style.transition = `opacity 0.4s ${i * 0.06}s ease, transform 0.4s ${i * 0.06}s ease, border-color 0.3s, box-shadow 0.3s`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.style.opacity = '1';
+      c.style.transform = 'translateY(0)';
+    }));
+  });
+}
+
+/* ════════════════════════════════════════════════
+   FILTROS
+   ════════════════════════════════════════════════ */
+let allProjects = [];
+
+function buildFilters(projects) {
+  const langs = [...new Set(projects.map(p => p.language).filter(Boolean))];
+  const ctrl  = $('filter-controls');
+  langs.forEach(lang => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.dataset.filter = lang;
+    btn.innerHTML = `<span class="lang-dot" style="background:${langColor(lang)};width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px"></span>${lang}`;
+    ctrl.appendChild(btn);
+  });
+  ctrl.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ctrl.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      const filtered = f === 'all' ? allProjects : allProjects.filter(p => p.language === f);
+      renderProjects(filtered);
+    });
+  });
+}
+
+/* ════════════════════════════════════════════════
+   GITHUB API
+   ════════════════════════════════════════════════ */
+async function fetchGitHub() {
+  setProgress(20);
+  try {
+    const res = await fetch(
+      `https://api.github.com/users/${CONFIG.github_user}/repos?sort=updated&per_page=${CONFIG.repos_limit}&type=public`
+    );
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const repos = await res.json();
+    setProgress(60);
+
+    // usuário
+    const userRes  = await fetch(`https://api.github.com/users/${CONFIG.github_user}`);
+    const userData = await userRes.json();
+    setProgress(80);
+
+    // stats
+    const totalStars = repos.reduce((s, r) => s + r.stargazers_count, 0);
+    const langs = [...new Set(repos.map(r => r.language).filter(Boolean))];
+    $('stat-repos').textContent = userData.public_repos || repos.length;
+    $('stat-stars').textContent = fmtNum(totalStars);
+    $('stat-langs').textContent = langs.length;
+    $('total-stars').textContent = `${fmtNum(totalStars)} estrelas no GitHub`;
+
+    // projetos
+    const publicProjects = repos
+      .filter(r => !CONFIG.exclude_repos.includes(r.name))
+      .map(r => ({
+        name: r.name,
+        description: r.description,
+        language: r.language,
+        topics: r.topics || [],
+        html_url: r.html_url,
+        site_url: r.homepage || null,
+        stargazers_count: r.stargazers_count,
+        forks_count: r.forks_count,
+      }));
+
+    allProjects = [...publicProjects, ...CONFIG.private_projects];
+    buildFilters(allProjects);
+    renderProjects(allProjects);
+    doneProgress();
+  } catch (err) {
+    console.warn('GitHub API falhou:', err.message);
+    // fallback: mostra só os privados configurados
+    allProjects = [...CONFIG.private_projects];
+    buildFilters(allProjects);
+    renderProjects(allProjects);
+    $('stat-repos').textContent = '—';
+    $('stat-stars').textContent = '—';
+    $('stat-langs').textContent = '—';
+    $('total-stars').textContent = 'GitHub';
+    doneProgress();
+  }
+}
+
+/* ════════════════════════════════════════════════
+   SCROLL REVEAL
+   ════════════════════════════════════════════════ */
+function initReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  $$('.reveal').forEach(el => obs.observe(el));
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════ */
+$('year').textContent = new Date().getFullYear();
+renderStack();
+fetchGitHub();
+initReveal();
+
+// Adiciona .reveal nos cards de projeto também
+new MutationObserver(() => {
+  $$('.project-card:not(.observed)').forEach(c => {
+    c.classList.add('observed');
+  });
+}).observe($('projects-grid'), { childList: true });
+</script>
+</body>
+</html>
